@@ -653,7 +653,9 @@ class RNSpeechModule(reactContext: ReactApplicationContext) :
       var shouldProcess = false
       synchronized(queueLock) {
         speechQueue[utteranceId] = item
-        if (!engineBusy && !isPaused) {
+        // Right after stop() the engine can still report isSpeaking, and the stopped
+        // utterance never calls onDone, so with nothing of ours in progress start now.
+        if ((currentUtteranceId == null || !engineBusy) && !isPaused) {
           currentUtteranceId = utteranceId
           shouldProcess = true
         }
@@ -683,7 +685,9 @@ class RNSpeechModule(reactContext: ReactApplicationContext) :
       var shouldProcess = false
       synchronized(queueLock) {
         speechQueue[utteranceId] = item
-        if (!engineBusy && !isPaused) {
+        // Right after stop() the engine can still report isSpeaking, and the stopped
+        // utterance never calls onDone, so with nothing of ours in progress start now.
+        if ((currentUtteranceId == null || !engineBusy) && !isPaused) {
           currentUtteranceId = utteranceId
           shouldProcess = true
         }
